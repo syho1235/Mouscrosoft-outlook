@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mouscrosoft Outlook</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+:root {
+  --blue:#0078d4; --blue-dk:#005a9e; --blue-lt:#deecf9;
+  --side:#f3f2f1; --bdr:#e1dfdd; --txt:#323130; --sub:#605e5c;
+  --g-green:#107c10; --g-yel:#ffaa44; --g-red:#d13438;
+  --danger:#d13438; --gold:#c19c00; --green:#107c10;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+
+/* ══ 전체 레이아웃 ══ */
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Noto Sans KR','Segoe UI',sans-serif;
+  background:#f3f2f1; color:var(--txt); font-size:13px;
+  display:flex; flex-direction:column;
+}
+
+/* ══ 리본 ══ */
+.ribbon{background:var(--blue);flex-shrink:0;}
+.rtabs{display:flex;padding:0 8px;}
+.rtab{
+  color:rgba(255,255,255,.82);padding:7px 13px;font-size:12px;
+  cursor:default;border-bottom:2px solid transparent;user-select:none;
+}
+.rtab.on{color:#fff;border-bottom-color:#fff;font-weight:600;}
+
+.rbar{
+  background:#fff;border-bottom:1px solid var(--bdr);
+  padding:4px 12px;display:flex;align-items:center;gap:2px;flex-shrink:0;
+}
+.rbtn{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:3px 9px;border-radius:3px;font-size:10px;color:var(--txt);
+  cursor:default;user-select:none;min-width:40px;transition:background .1s;
+}
+.rbtn:hover{background:var(--side);}
+.rbtn .ri{font-size:16px;line-height:1;}
+.rsep{width:1px;height:36px;background:var(--bdr);margin:0 4px;}
+
+/* ══ 앱 본문 ══ */
+.app-body{display:flex;flex:1;overflow:hidden;min-height:0;}
+
+/* 사이드바 */
+.sidebar{
+  width:190px;background:var(--side);border-right:1px solid var(--bdr);
+  flex-shrink:0;overflow-y:auto;
+}
+.sb-acc{
+  padding:10px 13px 7px;font-size:12px;font-weight:700;
+  color:var(--blue);border-bottom:1px solid var(--bdr);
+}
+.sb-i{
+  display:flex;align-items:center;gap:7px;padding:6px 13px;
+  font-size:12px;cursor:default;user-select:none;transition:background .1s;
+}
+.sb-i:hover{background:#e8e6e4;}
+.sb-i.on{background:var(--blue-lt);color:var(--blue-dk);font-weight:600;}
+.sb-ic{width:17px;text-align:center;font-size:13px;}
+.sb-badge{
+  margin-left:auto;background:var(--blue);color:#fff;
+  border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;
+}
+.sb-sec{
+  padding:7px 13px 3px;font-size:10px;font-weight:700;
+  color:var(--sub);text-transform:uppercase;letter-spacing:.5px;
+}
+
+/* 메일 목록 */
+.mlist{
+  width:260px;border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;background:#fff;flex-shrink:0;
+}
+.mlist-hd{
+  padding:9px 13px 6px;border-bottom:1px solid var(--bdr);
+  display:flex;justify-content:space-between;align-items:center;flex-shrink:0;
+}
+.mlist-title{font-weight:700;font-size:14px;}
+.mlist-cnt{font-size:11px;color:var(--sub);}
+.msearch{padding:5px 9px;border-bottom:1px solid var(--bdr);flex-shrink:0;}
+.msearch input{
+  width:100%;padding:4px 7px;border:1px solid var(--bdr);
+  border-radius:3px;font-size:12px;background:var(--side);outline:none;
+}
+.mitems{overflow-y:auto;flex:1;}
+.mi{
+  padding:8px 13px;border-bottom:1px solid var(--bdr);
+  cursor:default;user-select:none;transition:background .1s;position:relative;
+}
+.mi:hover{background:var(--side);}
+.mi.on{background:var(--blue-lt);}
+.mi.unread .mi-sndr{font-weight:700;}
+.mi-dot{
+  display:inline-block;width:7px;height:7px;background:var(--blue);
+  border-radius:50%;margin-right:4px;vertical-align:middle;
+}
+.mi-sndr{font-size:12px;color:var(--txt);margin-bottom:2px;}
+.mi-subj{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mi-time{position:absolute;top:8px;right:10px;font-size:10px;color:var(--sub);}
+
+/* ══ 메일 본문 (게임) ══ */
+.mbody{
+  flex:1;display:flex;flex-direction:column;background:#fff;
+  overflow:hidden;min-width:0;
+}
+.mb-hd{
+  padding:10px 18px 8px;border-bottom:1px solid var(--bdr);flex-shrink:0;
+}
+.mb-subj{font-size:16px;font-weight:700;margin-bottom:6px;}
+.mb-meta{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--sub);}
+.mb-av{
+  width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:13px;flex-shrink:0;
+}
+
+/* 게임 영역 — flex col, 남은 공간을 균등 배분 */
+.game-area{
+  flex:1;overflow:hidden;min-height:0;
+  display:flex;flex-direction:column;
+  padding:10px 18px 8px;gap:8px;
+}
+
+/* 게이지 */
+.gauge-box{
+  background:var(--side);border:1px solid var(--bdr);
+  border-radius:4px;padding:8px 12px;flex-shrink:0;
+}
+.gauge-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11px;}
+.gauge-lbl{font-weight:600;}
+.gauge-pct{font-weight:700;font-size:13px;}
+.gauge-track{height:9px;background:#e8e6e4;border-radius:5px;overflow:hidden;}
+.gauge-fill{height:100%;border-radius:5px;background:var(--g-green);transition:width .15s,background .4s;}
+.gauge-fill.warn{background:var(--g-yel);}
+.gauge-fill.danger{background:var(--g-red);}
+
+/* 점수 */
+.score-row{display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.sc-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);}
+.sc-num{font-weight:700;font-size:16px;color:var(--blue-dk);}
+.sc-num.gold{color:var(--gold);}
+
+/* 그리드 래퍼 — flex:1로 남은 공간 전부 차지 */
+.grid-wrap{
+  flex:1;min-height:0;
+  border:1px solid var(--bdr);border-radius:4px;
+  overflow:hidden;display:flex;flex-direction:column;
+}
+/* 키 힌트 행 */
+.grid-keys{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:#f8f7f6;flex-shrink:0;
+}
+.gkc{
+  text-align:center;font-size:10px;color:var(--sub);padding:3px 2px;
+  border-right:1px solid var(--bdr);
+}
+.gkc:last-child{border-right:none;}
+.gkc.row-bdr{border-bottom:1px solid var(--bdr);}
+
+/* 실제 게임 그리드 — 남은 공간 */
+.game-grid{
+  flex:1;min-height:0;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(3,1fr);
+}
+.cell{
+  background:#fff;
+  border-right:1px solid var(--bdr);
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;user-select:none;
+}
+.cell:nth-child(3n){border-right:none;}
+.cell:nth-child(n+7){border-bottom:none;}
+.cell.sel{
+  background:var(--blue-lt);
+  outline:2px solid var(--blue);outline-offset:-2px;z-index:2;
+}
+.ck{position:absolute;top:4px;left:6px;font-size:9px;color:#ccc;font-family:monospace;font-weight:700;}
+.cell.sel .ck{color:var(--blue);}
+.cblink{
+  position:absolute;bottom:4px;right:5px;width:6px;height:11px;
+  background:var(--blue);border-radius:1px;display:none;
+  animation:cb .85s step-end infinite;
+}
+.cell.sel .cblink{display:block;}
+@keyframes cb{0%,100%{opacity:1}50%{opacity:0}}
+
+/* 두더지 */
+.mole{font-size:clamp(22px,3.5vh,38px);line-height:1;display:none;position:relative;z-index:2;}
+.mole.pin {animation:pin  .17s cubic-bezier(.34,1.56,.64,1) forwards;}
+.mole.pout{animation:pout .14s ease-in forwards;}
+@keyframes pin {from{transform:translateY(50px) scale(.3);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes pout{from{transform:translateY(0) scale(1);opacity:1}to{transform:translateY(50px) scale(.3);opacity:0}}
+.mole.fk{opacity:.6;}
+
+/* 셀 FX */
+.cell.fx-hit {animation:fxH .22s ease forwards;}
+.cell.fx-miss{animation:fxM .35s ease forwards;}
+.cell.fx-shk {animation:fxS .4s ease infinite;}
+.cell.fx-glow{box-shadow:inset 0 0 12px rgba(193,156,0,.4);}
+@keyframes fxH{0%{background:#fffacd}50%{background:#fff176}100%{background:#fff}}
+@keyframes fxM{0%,100%{background:#fff}40%{background:#fde7e9}}
+@keyframes fxS{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+/* 도장 */
+.stamp{
+  position:absolute;font-size:26px;pointer-events:none;z-index:10;
+  left:50%;top:50%;animation:stA .55s ease forwards;
+}
+@keyframes stA{
+  0%  {transform:translate(-50%,-50%) scale(2.2) rotate(-12deg);opacity:1;}
+  55% {transform:translate(-50%,-50%) scale(1) rotate(-4deg);opacity:1;}
+  100%{transform:translate(-50%,-80%) scale(.8) rotate(-4deg);opacity:0;}
+}
+
+/* 점수 팝업 */
+.spop{
+  position:absolute;font-size:15px;font-weight:700;pointer-events:none;z-index:20;
+  left:50%;top:35%;transform:translateX(-50%);animation:spF .85s ease forwards;
+}
+.spop.pos{color:var(--green);} .spop.neg{color:var(--danger);} .spop.bon{color:var(--gold);}
+@keyframes spF{0%{transform:translateX(-50%) translateY(0);opacity:1}100%{transform:translateX(-50%) translateY(-46px);opacity:0}}
+
+/* 범례 */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--sub);flex-shrink:0;}
+.leg-i{display:flex;align-items:center;gap:4px;}
+.ldot{width:7px;height:7px;border-radius:50%;}
+.ldot.g{background:var(--green);} .ldot.b{background:var(--gold);} .ldot.r{background:var(--danger);}
+
+/* 키바 */
+.key-bar{
+  border-top:1px solid var(--bdr);background:var(--side);
+  padding:4px 18px;display:flex;gap:14px;font-size:11px;
+  color:var(--sub);flex-shrink:0;flex-wrap:wrap;
+}
+.key-bar span{display:flex;align-items:center;gap:3px;}
+kbd{
+  display:inline-block;background:#fff;border:1px solid #bbb;
+  border-radius:3px;padding:1px 5px;font-size:10px;font-family:monospace;
+  color:#444;box-shadow:0 1px 0 #bbb;
+}
+
+/* 위험모드 */
+body.danger-mode .mbody{box-shadow:inset 0 0 0 3px rgba(209,52,56,.3);}
+body.danger-mode .gauge-lbl{color:var(--danger);}
+
+/* 콤보 */
+.combo-badge{
+  position:fixed;top:80px;right:16px;background:var(--blue);color:#fff;
+  border-radius:20px;padding:5px 13px;font-size:13px;font-weight:700;
+  opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;
+  z-index:300;pointer-events:none;box-shadow:0 2px 10px rgba(0,120,212,.4);
+}
+.combo-badge.show{opacity:1;transform:scale(1);}
+.combo-badge.pop{animation:cP .25s ease;}
+@keyframes cP{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+
+/* 화면 플래시 */
+.flash{position:fixed;inset:0;pointer-events:none;z-index:998;opacity:0;}
+.flash.red{background:rgba(209,52,56,.26);}
+.flash.gold{background:rgba(193,156,0,.2);}
+.flash.go{animation:fGo .3s ease forwards;}
+@keyframes fGo{0%{opacity:1}100%{opacity:0}}
+
+/* ══════════════════════════════
+   보스 위장 화면 (Excel 작업 중)
+══════════════════════════════ */
+#boss-screen{
+  position:fixed;inset:0;z-index:900;display:none;flex-direction:column;
+  background:#fff;font-family:'Noto Sans KR','Segoe UI',sans-serif;
+}
+#boss-screen.show{display:flex;}
+
+.boss-ribbon{background:#217346;flex-shrink:0;}
+.boss-rtabs{display:flex;padding:0 8px;}
+.boss-rtab{
+  color:rgba(255,255,255,.82);padding:7px 13px;font-size:12px;
+  cursor:default;border-bottom:2px solid transparent;user-select:none;
+}
+.boss-rtab.on{color:#fff;border-bottom-color:#fff;font-weight:600;}
+.boss-rbar{
+  background:#fff;border-bottom:1px solid #e1dfdd;
+  padding:4px 12px;display:flex;align-items:center;gap:2px;flex-shrink:0;
+}
+.boss-rbtn{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:3px 8px;border-radius:3px;font-size:10px;color:#323130;
+  cursor:default;user-select:none;min-width:40px;
+}
+.boss-rbtn .bri{font-size:16px;line-height:1;}
+.boss-sep{width:1px;height:36px;background:#e1dfdd;margin:0 4px;}
+
+.boss-body{display:flex;flex:1;overflow:hidden;}
+.boss-sidebar{
+  width:160px;background:#f3f2f1;border-right:1px solid #e1dfdd;
+  padding:8px 0;font-size:12px;
+}
+.boss-sb-item{
+  padding:5px 14px;cursor:default;color:#323130;user-select:none;
+}
+.boss-sb-item.on{background:#e8f4ec;color:#217346;font-weight:600;}
+
+.boss-sheet{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* 수식 입력 바 */
+.boss-formula{
+  display:flex;align-items:center;gap:0;
+  border-bottom:1px solid #e1dfdd;background:#fff;flex-shrink:0;
+}
+.boss-cell-ref{
+  width:60px;padding:4px 8px;font-size:12px;font-weight:700;
+  color:#217346;border-right:1px solid #e1dfdd;text-align:center;flex-shrink:0;
+}
+.boss-fx-icon{padding:4px 8px;font-size:12px;color:#888;border-right:1px solid #e1dfdd;flex-shrink:0;}
+.boss-formula-bar{padding:4px 10px;font-size:12px;color:#323130;flex:1;}
+
+/* 열 헤더 */
+.boss-col-hd{
+  display:grid;background:#f3f2f1;border-bottom:1px solid #e1dfdd;flex-shrink:0;
+  grid-template-columns:50px repeat(6,1fr);
+}
+.boss-ch{
+  text-align:center;font-size:11px;color:#605e5c;padding:3px 0;
+  border-right:1px solid #e1dfdd;user-select:none;
+}
+.boss-ch:last-child{border-right:none;}
+.boss-ch.selected{background:#217346;color:#fff;}
+
+/* 행 */
+.boss-rows{flex:1;overflow:auto;position:relative;}
+.boss-row{display:grid;grid-template-columns:50px repeat(6,1fr);border-bottom:1px solid #e8e8e8;}
+.boss-rn{
+  text-align:center;font-size:11px;color:#605e5c;padding:4px 0;
+  background:#f3f2f1;border-right:1px solid #e1dfdd;user-select:none;flex-shrink:0;
+}
+.boss-cell{
+  padding:4px 8px;font-size:12px;color:#323130;
+  border-right:1px solid #e8e8e8;min-height:24px;
+  white-space:nowrap;overflow:hidden;
+}
+.boss-cell.selected{
+  background:#e8f4ec;border:1.5px solid #217346;
+  box-shadow:0 0 0 1px #217346 inset;
+}
+.boss-cell.hdr{font-weight:700;background:#f3f2f1;color:#217346;}
+.boss-cell.num{text-align:right;color:#1a1a1a;}
+.boss-cell.red{color:#d13438;}
+.boss-cell.grn{color:#107c10;}
+
+/* 시트 탭 */
+.boss-sheet-tabs{
+  background:#f3f2f1;border-top:1px solid #e1dfdd;
+  display:flex;align-items:center;padding:0 8px;flex-shrink:0;height:26px;
+}
+.boss-stab{
+  padding:0 14px;font-size:11px;cursor:default;user-select:none;
+  border-right:1px solid #e1dfdd;height:100%;display:flex;align-items:center;
+}
+.boss-stab.on{background:#fff;color:#217346;font-weight:700;border-top:2px solid #217346;}
+
+/* 일시정지 배지 */
+.pause-badge{
+  position:fixed;top:8px;right:12px;background:rgba(0,0,0,.7);color:#fff;
+  font-size:11px;padding:3px 10px;border-radius:12px;z-index:910;
+  pointer-events:none;
+}
+
+/* ══ 오버레이 (시작/게임오버) ══ */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;
+  z-index:500;backdrop-filter:blur(3px);
+}
+.overlay.hidden{display:none;}
+.dialog{
+  background:#fff;border-radius:4px;width:350px;max-width:92vw;
+  box-shadow:0 16px 48px rgba(0,0,0,.3);overflow:hidden;
+}
+.d-hd{
+  background:var(--blue);color:#fff;padding:11px 17px;
+  display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;
+}
+.d-bd{padding:18px 20px 16px;}
+.d-title{font-size:19px;font-weight:700;color:var(--txt);margin-bottom:5px;}
+.d-sub{font-size:12px;color:var(--sub);margin-bottom:13px;line-height:1.7;}
+.d-leg{display:flex;justify-content:center;gap:14px;margin-bottom:13px;font-size:12px;color:var(--sub);}
+.d-leg-i{display:flex;align-items:center;gap:5px;}
+.d-scores{
+  background:var(--side);border:1px solid var(--bdr);
+  border-radius:3px;padding:10px 13px;margin-bottom:14px;
+}
+.d-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;font-size:12px;border-bottom:1px dashed var(--bdr);
+}
+.d-row:last-child{border-bottom:none;padding-bottom:0;}
+.d-val{font-weight:700;font-size:14px;color:var(--blue-dk);}
+.d-val.gold{color:var(--gold);} .d-val.danger{color:var(--danger);}
+.best-note{
+  text-align:center;color:var(--gold);font-weight:700;font-size:13px;
+  margin-bottom:11px;animation:pulse 1s ease infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.btn-go{
+  width:100%;background:var(--blue);color:#fff;border:none;border-radius:3px;
+  padding:10px;font-family:inherit;font-size:13px;font-weight:600;
+  cursor:pointer;transition:background .15s;
+}
+.btn-go:hover{background:var(--blue-dk);}
+
+/* 반응형 */
+@media(max-width:700px){.sidebar{display:none;}}
+@media(max-width:520px){.mlist{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- ── 리본 ── -->
+<div class="ribbon">
+  <div class="rtabs">
+    <div class="rtab on">홈</div>
+    <div class="rtab">보내기/받기</div>
+    <div class="rtab">폴더</div>
+    <div class="rtab">보기</div>
+    <div class="rtab">도움말</div>
+  </div>
+</div>
+<div class="rbar">
+  <div class="rbtn"><span class="ri">📧</span>새 메일</div>
+  <div class="rbtn"><span class="ri">↩️</span>회신</div>
+  <div class="rbtn"><span class="ri">↪️</span>전달</div>
+  <div class="rsep"></div>
+  <div class="rbtn"><span class="ri">🗑️</span>삭제</div>
+  <div class="rbtn"><span class="ri">📁</span>이동</div>
+  <div class="rsep"></div>
+  <div class="rbtn"><span class="ri">🔍</span>검색</div>
+</div>
+
+<!-- ── 앱 본문 ── -->
+<div class="app-body">
+
+  <!-- 사이드바 -->
+  <div class="sidebar">
+    <div class="sb-acc">📮 user@company.com</div>
+    <div class="sb-i on"><span class="sb-ic">📥</span>받은 편지함<span class="sb-badge" id="inboxBadge">9</span></div>
+    <div class="sb-i"><span class="sb-ic">⭐</span>중요</div>
+    <div class="sb-i"><span class="sb-ic">📤</span>보낸 편지함</div>
+    <div class="sb-i"><span class="sb-ic">📝</span>임시 보관함</div>
+    <div class="sb-i"><span class="sb-ic">🗑️</span>지운 편지함</div>
+    <div class="sb-i"><span class="sb-ic">🚫</span>정크 메일</div>
+    <div class="sb-sec">폴더</div>
+    <div class="sb-i"><span class="sb-ic">📂</span>프로젝트</div>
+    <div class="sb-i"><span class="sb-ic">📂</span>인사팀</div>
+    <div class="sb-i"><span class="sb-ic">📂</span>아카이브</div>
+  </div>
+
+  <!-- 메일 목록 -->
+  <div class="mlist">
+    <div class="mlist-hd">
+      <div class="mlist-title">받은 편지함</div>
+      <div class="mlist-cnt" id="listCnt">9개 항목</div>
+    </div>
+    <div class="msearch"><input type="text" placeholder="🔍  현재 사서함 검색" readonly></div>
+    <div class="mitems">
+      <div class="mi unread on">
+        <div class="mi-time">09:14</div>
+        <div class="mi-sndr"><span class="mi-dot"></span>업무지원팀</div>
+        <div class="mi-subj">📋 긴급 업무 처리 요청</div>
+      </div>
+      <div class="mi unread"><div class="mi-time">어제</div><div class="mi-sndr"><span class="mi-dot"></span>김팀장</div><div class="mi-subj">오늘 회의 자료 확인 부탁</div></div>
+      <div class="mi unread"><div class="mi-time">어제</div><div class="mi-sndr"><span class="mi-dot"></span>HR팀</div><div class="mi-subj">연차 신청 안내 (필독)</div></div>
+      <div class="mi"><div class="mi-time">월요일</div><div class="mi-sndr">총무팀</div><div class="mi-subj">사무용품 신청 마감 안내</div></div>
+      <div class="mi"><div class="mi-time">월요일</div><div class="mi-sndr">IT지원팀</div><div class="mi-subj">보안 업데이트 공지</div></div>
+      <div class="mi"><div class="mi-time">지난주</div><div class="mi-sndr">박부장</div><div class="mi-subj">Re: 3분기 실적 보고서</div></div>
+      <div class="mi unread"><div class="mi-time">지난주</div><div class="mi-sndr"><span class="mi-dot"></span>경영지원</div><div class="mi-subj">[공지] 사내 규정 개정</div></div>
+      <div class="mi"><div class="mi-time">지난주</div><div class="mi-sndr">이과장</div><div class="mi-subj">점심 메뉴 어디로?</div></div>
+      <div class="mi unread"><div class="mi-time">지난주</div><div class="mi-sndr"><span class="mi-dot"></span>뉴스레터</div><div class="mi-subj">이번 주 업계 동향</div></div>
+    </div>
+  </div>
+
+  <!-- 메일 본문 (게임) -->
+  <div class="mbody">
+    <div class="mb-hd">
+      <div class="mb-subj">📋 긴급 업무 처리 요청 드립니다</div>
+      <div class="mb-meta">
+        <div class="mb-av">업</div>
+        <div>
+          <div style="font-weight:600;font-size:12px">업무지원팀 &lt;support@company.com&gt;</div>
+          <div style="font-size:11px;color:var(--sub)">받는 사람: 나 &nbsp;|&nbsp; 오늘 09:14</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-area">
+      <!-- 게이지 -->
+      <div class="gauge-box">
+        <div class="gauge-top">
+          <span class="gauge-lbl">⚡ 업무 에너지</span>
+          <span class="gauge-pct" id="gaugePct">100%</span>
+        </div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="gaugeFill" style="width:100%"></div>
+        </div>
+      </div>
+
+      <!-- 점수 -->
+      <div class="score-row">
+        <div class="sc-item">처리 건수 <span class="sc-num" id="scoreEl">0</span></div>
+        <div class="sc-item">🏆 최고 <span class="sc-num gold" id="bestEl">0</span></div>
+      </div>
+
+      <!-- 게임 그리드 -->
+      <div class="grid-wrap">
+        <div class="grid-keys">
+          <div class="gkc row-bdr">Q / ㅂ</div>
+          <div class="gkc row-bdr">W / ㅈ</div>
+          <div class="gkc row-bdr">E / ㄷ</div>
+        </div>
+        <div class="grid-keys row-bdr" style="border-bottom:1px solid var(--bdr)">
+          <div class="gkc row-bdr">A / ㅁ</div>
+          <div class="gkc row-bdr">S / ㄴ</div>
+          <div class="gkc row-bdr">D / ㅇ</div>
+        </div>
+        <div class="grid-keys" style="border-bottom:1px solid var(--bdr)">
+          <div class="gkc row-bdr">Z / ㅋ</div>
+          <div class="gkc row-bdr">X / ㅌ</div>
+          <div class="gkc row-bdr">C / ㅊ</div>
+        </div>
+        <div class="game-grid" id="gameGrid"></div>
+      </div>
+
+      <!-- 범례 -->
+      <div class="legend">
+        <div class="leg-i"><span class="ldot g"></span>🐭 일반 (+1점, 게이지↑)</div>
+        <div class="leg-i"><span class="ldot b"></span>🐹 보너스 (+3점, 게이지↑↑)</div>
+        <div class="leg-i"><span class="ldot r"></span>🐱 감점 (−2점, 게이지↓↓)</div>
+      </div>
+    </div><!-- /game-area -->
+
+    <div class="key-bar">
+      <span><kbd>Q~C</kbd> 이동 (한/영)</span>
+      <span><kbd>Enter</kbd> 처리</span>
+      <span><kbd>Space</kbd> 시작/재시작</span>
+      <span><kbd>ESC</kbd> 보스키 (일시정지)</span>
+    </div>
+  </div>
+</div><!-- /app-body -->
+
+<!-- ── 보스 위장 화면 (Excel) ── -->
+<div id="boss-screen">
+  <!-- Excel 리본 -->
+  <div class="boss-ribbon">
+    <div class="boss-rtabs">
+      <div class="boss-rtab on">홈</div>
+      <div class="boss-rtab">삽입</div>
+      <div class="boss-rtab">페이지 레이아웃</div>
+      <div class="boss-rtab">수식</div>
+      <div class="boss-rtab">데이터</div>
+      <div class="boss-rtab">검토</div>
+      <div class="boss-rtab">보기</div>
+    </div>
+  </div>
+  <div class="boss-rbar">
+    <div class="boss-rbtn"><span class="bri">📋</span>붙여넣기</div>
+    <div class="boss-sep"></div>
+    <div class="boss-rbtn"><span class="bri">✂️</span>잘라내기</div>
+    <div class="boss-rbtn"><span class="bri">📄</span>복사</div>
+    <div class="boss-sep"></div>
+    <div class="boss-rbtn"><span class="bri">🔤</span>굵게</div>
+    <div class="boss-rbtn"><span class="bri">📊</span>차트</div>
+    <div class="boss-sep"></div>
+    <div class="boss-rbtn"><span class="bri">🔍</span>찾기</div>
+  </div>
+
+  <div class="boss-body">
+    <!-- 좌측 시트 목록 -->
+    <div class="boss-sidebar">
+      <div class="boss-sb-item on">📗 2026_Q1_실적</div>
+      <div class="boss-sb-item">📘 2025_Q4_실적</div>
+      <div class="boss-sb-item">📙 예산_현황</div>
+      <div class="boss-sb-item">📕 인건비_분석</div>
+    </div>
+
+    <div class="boss-sheet">
+      <!-- 수식 입력 바 -->
+      <div class="boss-formula">
+        <div class="boss-cell-ref">D14</div>
+        <div class="boss-fx-icon">fx</div>
+        <div class="boss-formula-bar">=SUMIF(B2:B50,"영업팀",D2:D50)</div>
+      </div>
+
+      <!-- 열 헤더 -->
+      <div class="boss-col-hd">
+        <div class="boss-ch"></div>
+        <div class="boss-ch">A</div>
+        <div class="boss-ch">B</div>
+        <div class="boss-ch">C</div>
+        <div class="boss-ch selected">D</div>
+        <div class="boss-ch">E</div>
+        <div class="boss-ch">F</div>
+      </div>
+
+      <!-- 스프레드시트 행들 -->
+      <div class="boss-rows">
+        <div class="boss-row">
+          <div class="boss-rn">1</div>
+          <div class="boss-cell hdr">구분</div>
+          <div class="boss-cell hdr">부서</div>
+          <div class="boss-cell hdr">항목</div>
+          <div class="boss-cell hdr selected">금액 (천원)</div>
+          <div class="boss-cell hdr">전년비 (%)</div>
+          <div class="boss-cell hdr">비고</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">2</div>
+          <div class="boss-cell">매출</div><div class="boss-cell">영업팀</div><div class="boss-cell">제품A</div>
+          <div class="boss-cell num selected">128,400</div><div class="boss-cell num grn">+12.3%</div><div class="boss-cell">목표초과</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">3</div>
+          <div class="boss-cell">매출</div><div class="boss-cell">영업팀</div><div class="boss-cell">제품B</div>
+          <div class="boss-cell num selected">84,200</div><div class="boss-cell num red">-3.1%</div><div class="boss-cell">검토필요</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">4</div>
+          <div class="boss-cell">매출</div><div class="boss-cell">마케팅</div><div class="boss-cell">온라인</div>
+          <div class="boss-cell num selected">47,600</div><div class="boss-cell num grn">+28.7%</div><div class="boss-cell">SNS효과</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">5</div>
+          <div class="boss-cell">비용</div><div class="boss-cell">총무팀</div><div class="boss-cell">임차료</div>
+          <div class="boss-cell num selected">32,000</div><div class="boss-cell num">0.0%</div><div class="boss-cell">고정</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">6</div>
+          <div class="boss-cell">비용</div><div class="boss-cell">인사팀</div><div class="boss-cell">인건비</div>
+          <div class="boss-cell num selected">215,300</div><div class="boss-cell num red">+6.2%</div><div class="boss-cell">신규채용</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">7</div>
+          <div class="boss-cell">비용</div><div class="boss-cell">IT팀</div><div class="boss-cell">서버비용</div>
+          <div class="boss-cell num selected">18,900</div><div class="boss-cell num grn">-8.4%</div><div class="boss-cell">클라우드전환</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">8</div>
+          <div class="boss-cell">비용</div><div class="boss-cell">마케팅</div><div class="boss-cell">광고비</div>
+          <div class="boss-cell num selected">56,100</div><div class="boss-cell num grn">+15.0%</div><div class="boss-cell">Q2예산증액</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">9</div>
+          <div class="boss-cell">비용</div><div class="boss-cell">영업팀</div><div class="boss-cell">출장비</div>
+          <div class="boss-cell num selected">9,450</div><div class="boss-cell num red">+22.1%</div><div class="boss-cell">해외출장↑</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">10</div>
+          <div class="boss-cell">비용</div><div class="boss-cell">R&amp;D</div><div class="boss-cell">연구개발</div>
+          <div class="boss-cell num selected">73,800</div><div class="boss-cell num grn">+9.5%</div><div class="boss-cell">전략투자</div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">11</div>
+          <div class="boss-cell"></div><div class="boss-cell"></div><div class="boss-cell"></div>
+          <div class="boss-cell num selected"></div><div class="boss-cell"></div><div class="boss-cell"></div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">12</div>
+          <div class="boss-cell"></div><div class="boss-cell"></div><div class="boss-cell hdr">영업팀 합계</div>
+          <div class="boss-cell num selected" style="font-weight:700;color:#217346">=SUMIF(...)</div><div class="boss-cell"></div><div class="boss-cell"></div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">13</div>
+          <div class="boss-cell"></div><div class="boss-cell"></div><div class="boss-cell hdr">전체 합계</div>
+          <div class="boss-cell num selected" style="font-weight:700;color:#217346">665,750</div><div class="boss-cell"></div><div class="boss-cell"></div>
+        </div>
+        <div class="boss-row">
+          <div class="boss-rn">14</div>
+          <div class="boss-cell"></div><div class="boss-cell"></div><div class="boss-cell hdr">순이익</div>
+          <div class="boss-cell num selected" style="font-weight:700;color:#d13438">▼ 검토중</div><div class="boss-cell"></div><div class="boss-cell"></div>
+        </div>
+      </div><!-- /boss-rows -->
+
+      <!-- 시트 탭 -->
+      <div class="boss-sheet-tabs">
+        <div class="boss-stab on">2026_Q1_실적</div>
+        <div class="boss-stab">2025_Q4</div>
+        <div class="boss-stab">예산</div>
+        <div class="boss-stab">+</div>
+      </div>
+    </div>
+  </div>
+</div><!-- /boss-screen -->
+
+<div class="pause-badge" id="pauseBadge" style="display:none">⏸ 일시정지 중 — ESC로 재개</div>
+
+<!-- 콤보 -->
+<div class="combo-badge" id="comboBadge"></div>
+
+<!-- 플래시 -->
+<div class="flash red"  id="fRed"></div>
+<div class="flash gold" id="fGold"></div>
+
+<!-- 오버레이 -->
+<div class="overlay" id="overlay">
+  <div class="dialog">
+    <div class="d-hd"><span>📮</span> Mouscrosoft Outlook</div>
+    <div class="d-bd" id="dBd"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// 상수
+// ════════════════════════════════════════
+const CODE_MAP={KeyQ:0,KeyW:1,KeyE:2,KeyA:3,KeyS:4,KeyD:5,KeyZ:6,KeyX:7,KeyC:8};
+const KEY_MAP={q:0,w:1,e:2,a:3,s:4,d:5,z:6,x:7,c:8,ㅂ:0,ㅈ:1,ㄷ:2,ㅁ:3,ㄴ:4,ㅇ:5,ㅋ:6,ㅌ:7,ㅊ:8};
+const MOLES={
+  normal:{emoji:'🐭',score:1, gauge:+10, bad:false,fake:false},
+  bonus: {emoji:'🐹',score:3, gauge:+18, bad:false,fake:false},
+  bad:   {emoji:'🐱',score:-2,gauge:-18, bad:true, fake:false},
+  fake:  {emoji:'🐭',score:0, gauge:-6,  bad:false,fake:true},
+};
+const KEYS=['Q','W','E','A','S','D','Z','X','C'];
+
+// ════════════════════════════════════════
+// Web Audio
+// ════════════════════════════════════════
+let _ctx=null;
+const ac=()=>{if(!_ctx)_ctx=new(window.AudioContext||window.webkitAudioContext)();return _ctx;};
+function tone(f,type,dur,vol=.27){
+  try{
+    const ctx=ac(),o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type=type;o.frequency.setValueAtTime(f,ctx.currentTime);
+    g.gain.setValueAtTime(vol,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+    o.start();o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+const SFX={
+  hit()   {tone(900,'square',.07,.22);},
+  bonus() {[880,1100,1320].forEach((f,i)=>setTimeout(()=>tone(f,'sine',.13,.22),i*75));},
+  bad()   {tone(280,'sawtooth',.12,.28);setTimeout(()=>tone(190,'sawtooth',.18,.22),90);},
+  fake()  {tone(440,'sine',.06,.15);setTimeout(()=>tone(330,'sine',.07,.12),55);},
+  miss()  {tone(200,'triangle',.22,.28);},
+  warn()  {tone(440,'square',.05,.16);},
+  combo() {tone(660,'sine',.09,.2);setTimeout(()=>tone(880,'sine',.11,.2),75);},
+  over()  {[440,350,250,180].forEach((f,i)=>setTimeout(()=>tone(f,'sawtooth',.28,.28),i*110));},
+  start() {[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,'sine',.18,.24),i*95));},
+  best()  {[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,'sine',.2,.26),i*85));},
+};
+
+// ════════════════════════════════════════
+// 상태
+// ════════════════════════════════════════
+let S={
+  running:false, paused:false,
+  score:0, best:+(localStorage.getItem('moBest')||0),
+  gauge:100, combo:0, sel:4,
+  cells:Array(9).fill(null),
+  gTimer:null, wTimer:null, sTimer:null,
+};
+
+// ════════════════════════════════════════
+// DOM
+// ════════════════════════════════════════
+const $score=document.getElementById('scoreEl');
+const $best=document.getElementById('bestEl');
+const $gFill=document.getElementById('gaugeFill');
+const $gPct=document.getElementById('gaugePct');
+const $overlay=document.getElementById('overlay');
+const $dBd=document.getElementById('dBd');
+const $combo=document.getElementById('comboBadge');
+const $fRed=document.getElementById('fRed');
+const $fGold=document.getElementById('fGold');
+const $grid=document.getElementById('gameGrid');
+const $badge=document.getElementById('inboxBadge');
+const $listCnt=document.getElementById('listCnt');
+const $boss=document.getElementById('boss-screen');
+const $pauseBadge=document.getElementById('pauseBadge');
+
+// ════════════════════════════════════════
+// 그리드 빌드
+// ════════════════════════════════════════
+function buildGrid(){
+  $grid.innerHTML='';
+  for(let i=0;i<9;i++){
+    const c=document.createElement('div');
+    c.className='cell';c.id='c'+i;
+    c.innerHTML=`<div class="ck">${KEYS[i]}</div><div class="mole" id="m${i}"></div><div class="cblink"></div>`;
+    $grid.appendChild(c);
+  }
+  setCell(4);
+}
+function setCell(idx){
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('c'+idx).classList.add('sel');
+  S.sel=idx;
+}
+
+// ════════════════════════════════════════
+// 보스키 (ESC) — 일시정지 + 위장화면
+// ════════════════════════════════════════
+function bossOn(){
+  if(!S.running) return;
+  S.paused=true;
+  // 타이머 일시중단
+  clearInterval(S.gTimer); S.gTimer=null;
+  clearInterval(S.wTimer); S.wTimer=null;
+  clearTimeout(S.sTimer);  S.sTimer=null;
+  // 각 셀 두더지 타이머도 멈춤 (남은 시간 저장)
+  S.cells.forEach((d,i)=>{
+    if(!d) return;
+    clearTimeout(d.wId); clearTimeout(d.hId);
+    d.wId=null; d.hId=null;
+  });
+  $boss.classList.add('show');
+  $pauseBadge.style.display='block';
+}
+
+function bossOff(){
+  $boss.classList.remove('show');
+  $pauseBadge.style.display='none';
+  if(!S.running||!S.paused) return;
+  S.paused=false;
+  // 두더지 재등장 (멈췄던 두더지는 제거하고 새로 시작)
+  S.cells.forEach((d,i)=>{
+    if(!d) return;
+    S.cells[i]=null;
+    const mel=document.getElementById('m'+i);
+    const cel=document.getElementById('c'+i);
+    mel.style.display='none'; mel.className='mole';
+    cel.classList.remove('fx-shk','fx-glow');
+  });
+  startDrain();
+  scheduleSpawn();
+}
+
+// ════════════════════════════════════════
+// 게이지
+// ════════════════════════════════════════
+function drainRate(){
+  const s=S.score;
+  if(s<10)  return 2.5;
+  if(s<25)  return 3.8;
+  if(s<50)  return 5.5;
+  if(s<80)  return 7.5;
+  return 10;
+}
+function startDrain(){
+  if(S.gTimer) clearInterval(S.gTimer);
+  S.gTimer=setInterval(()=>{
+    if(!S.running||S.paused) return;
+    S.gauge-=drainRate()*.1;
+    if(S.gauge<=0){
+      S.gauge=0; updateGauge();
+      clearInterval(S.gTimer);
+      S.running=false; SFX.over();
+      setTimeout(doGameOver,500); return;
+    }
+    updateGauge();
+    if(S.gauge<=20&&!S.wTimer){
+      S.wTimer=setInterval(()=>{
+        if(S.gauge>20||!S.running){clearInterval(S.wTimer);S.wTimer=null;return;}
+        SFX.warn();
+      },600);
+    }
+    if(S.gauge>20&&S.wTimer){clearInterval(S.wTimer);S.wTimer=null;}
+  },100);
+}
+function addGauge(d){
+  S.gauge=Math.min(100,Math.max(0,S.gauge+d));
+  updateGauge();
+}
+function updateGauge(){
+  const p=Math.max(0,Math.min(100,S.gauge));
+  $gFill.style.width=p+'%'; $gPct.textContent=Math.round(p)+'%';
+  $gFill.classList.remove('warn','danger');
+  document.body.classList.remove('danger-mode');
+  if(p<=20){$gFill.classList.add('danger');document.body.classList.add('danger-mode');}
+  else if(p<=45) $gFill.classList.add('warn');
+}
+
+// ════════════════════════════════════════
+// 난이도 / 스폰
+// ════════════════════════════════════════
+function diff(){
+  const s=S.score;
+  if(s<10)  return{ms:1700,show:2200,max:1,bonP:.0, badP:.0, fkP:.0};
+  if(s<25)  return{ms:1400,show:1900,max:1,bonP:.2, badP:.0, fkP:.0};
+  if(s<50)  return{ms:1100,show:1600,max:2,bonP:.2, badP:.2, fkP:.1};
+  if(s<80)  return{ms:900, show:1300,max:3,bonP:.18,badP:.22,fkP:.15};
+  return          {ms:700, show:1000,max:3,bonP:.15,badP:.25,fkP:.2};
+}
+function pickType(){
+  const d=diff(),r=Math.random();
+  if(r<d.fkP) return 'fake';
+  if(r<d.fkP+d.badP) return 'bad';
+  if(r<d.fkP+d.badP+d.bonP) return 'bonus';
+  return 'normal';
+}
+function scheduleSpawn(){
+  const d=diff();
+  S.sTimer=setTimeout(()=>{
+    if(!S.running||S.paused) return;
+    spawn(); scheduleSpawn();
+  },d.ms+(Math.random()-.5)*320);
+}
+function activeN(){return S.cells.filter(Boolean).length;}
+function spawn(){
+  const d=diff();
+  if(activeN()>=d.max) return;
+  const empty=S.cells.map((v,i)=>v===null?i:-1).filter(i=>i>=0);
+  if(!empty.length) return;
+  const idx=empty[Math.floor(Math.random()*empty.length)];
+  const type=pickType();
+  const md=MOLES[type];
+  const showMs=type==='bonus'?Math.min(d.show*.55,900):type==='fake'?480:d.show;
+  const mel=document.getElementById('m'+idx);
+  const cel=document.getElementById('c'+idx);
+  mel.textContent=md.emoji; mel.style.display='block';
+  mel.className='mole pin'+(type==='fake'?' fk':'');
+  cel.classList.toggle('fx-glow',type==='bonus');
+  const wId=setTimeout(()=>{if(S.cells[idx])cel.classList.add('fx-shk');},showMs*.6);
+  const hId=setTimeout(()=>{
+    if(!S.running||!S.cells[idx]) return;
+    hideMole(idx);
+    if(!md.fake&&!md.bad){addGauge(-5);SFX.miss();flash('red');cellFX(idx,'fx-miss');}
+  },showMs);
+  S.cells[idx]={type,wId,hId};
+}
+function hideMole(idx,hit=false){
+  const d=S.cells[idx]; if(!d) return;
+  clearTimeout(d.wId); clearTimeout(d.hId); S.cells[idx]=null;
+  const mel=document.getElementById('m'+idx);
+  const cel=document.getElementById('c'+idx);
+  cel.classList.remove('fx-shk','fx-glow');
+  if(!hit){mel.className='mole pout';setTimeout(()=>{mel.style.display='none';mel.className='mole';},145);}
+  else{mel.style.display='none';mel.className='mole';}
+}
+
+// ════════════════════════════════════════
+// 히트
+// ════════════════════════════════════════
+function hit(idx){
+  if(!S.running||S.paused) return;
+  const d=S.cells[idx];
+  if(!d){cellFX(idx,'fx-hit');return;}
+  const md=MOLES[d.type];
+  if(d.type==='fake'){
+    hideMole(idx,true);addGauge(md.gauge);mkStamp(idx,'🙈');
+    S.combo=0;SFX.fake();updateCombo();return;
+  }
+  if(d.type==='bad'){
+    hideMole(idx,true);addGauge(md.gauge);addScore(md.score);
+    mkStamp(idx,'❌');mkSpop(idx,md.score,'neg');
+    cellFX(idx,'fx-miss');flash('red');S.combo=0;SFX.bad();updateCombo();return;
+  }
+  hideMole(idx,true);
+  S.combo++;
+  const mul=S.combo>=10?3:S.combo>=5?2:1;
+  const gained=md.score*mul;
+  addGauge(md.gauge);addScore(gained);
+  mkStamp(idx,'✅');mkSpop(idx,gained,d.type==='bonus'?'bon':'pos');
+  cellFX(idx,'fx-hit');
+  if(d.type==='bonus'){SFX.bonus();flash('gold');}else SFX.hit();
+  updateCombo();
+}
+
+// ════════════════════════════════════════
+// 점수 / 콤보
+// ════════════════════════════════════════
+function addScore(d){
+  S.score=Math.max(0,S.score+d);
+  $score.textContent=S.score;
+  const r=Math.max(0,9-S.score);
+  $badge.textContent=r; $listCnt.textContent=r+'개 항목';
+  if(S.score>S.best){S.best=S.score;$best.textContent=S.best;localStorage.setItem('moBest',S.best);}
+}
+function updateCombo(){
+  if(S.combo>=3){
+    const mul=S.combo>=10?' ×3':S.combo>=5?' ×2':'';
+    $combo.textContent=`🔥 ${S.combo}콤보${mul}`;
+    $combo.classList.add('show');
+    $combo.classList.remove('pop');void $combo.offsetWidth;$combo.classList.add('pop');
+    if(S.combo%5===0) SFX.combo();
+  }else $combo.classList.remove('show');
+}
+
+// ════════════════════════════════════════
+// 시각 효과
+// ════════════════════════════════════════
+function cellFX(idx,cls){
+  const el=document.getElementById('c'+idx);
+  el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+  setTimeout(()=>el.classList.remove(cls),400);
+}
+function mkStamp(idx,em){
+  const el=document.getElementById('c'+idx);
+  const s=document.createElement('div');s.className='stamp';s.textContent=em;
+  el.appendChild(s);setTimeout(()=>s.remove(),620);
+}
+function mkSpop(idx,val,cls){
+  const el=document.getElementById('c'+idx);
+  const p=document.createElement('div');p.className=`spop ${cls}`;
+  p.textContent=(val>0?'+':'')+val;
+  el.appendChild(p);setTimeout(()=>p.remove(),900);
+}
+function flash(color){
+  const el=color==='red'?$fRed:$fGold;
+  el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
+}
+
+// ════════════════════════════════════════
+// 게임 시작 / 종료
+// ════════════════════════════════════════
+function startGame(){
+  S.running=true;S.paused=false;S.score=0;S.gauge=100;S.combo=0;S.sel=4;
+  S.cells=Array(9).fill(null);
+  if(S.wTimer){clearInterval(S.wTimer);S.wTimer=null;}
+  if(S.sTimer) clearTimeout(S.sTimer);
+  $score.textContent='0';$best.textContent=S.best;
+  $badge.textContent='9';$listCnt.textContent='9개 항목';
+  updateGauge();setCell(4);
+  $combo.classList.remove('show');
+  document.body.classList.remove('danger-mode');
+  $boss.classList.remove('show');$pauseBadge.style.display='none';
+  for(let i=0;i<9;i++){
+    document.getElementById('m'+i).style.display='none';
+    document.getElementById('c'+i).className='cell';
+  }
+  setCell(4);
+  $overlay.classList.add('hidden');
+  SFX.start(); startDrain(); scheduleSpawn();
+}
+
+function doGameOver(){
+  S.running=false;
+  if(S.sTimer) clearTimeout(S.sTimer);
+  if(S.gTimer) clearInterval(S.gTimer);
+  if(S.wTimer){clearInterval(S.wTimer);S.wTimer=null;}
+  document.body.classList.remove('danger-mode');
+  for(let i=0;i<9;i++){
+    if(S.cells[i]){clearTimeout(S.cells[i].wId);clearTimeout(S.cells[i].hId);S.cells[i]=null;}
+    document.getElementById('m'+i).style.display='none';
+    document.getElementById('c'+i).className='cell';
+  }
+  setCell(4);
+  const isBest=S.score>0&&S.score>=S.best;
+  if(isBest) setTimeout(SFX.best,400);
+  $dBd.innerHTML=`
+    <div class="d-title">📭 받은 편지함 비어있음</div>
+    <div class="d-sub">업무 에너지가 모두 소진되었습니다.<br>금일 처리 실적을 확인하세요.</div>
+    <div class="d-scores">
+      <div class="d-row"><span>금일 처리건수</span><span class="d-val">${S.score}건</span></div>
+      <div class="d-row"><span>누적 최고기록</span><span class="d-val gold">${S.best}건</span></div>
+    </div>
+    ${isBest?'<div class="best-note">🏆 우수사원 선정! 신기록 달성!</div>':''}
+    <button class="btn-go" id="restartBtn">📧 업무 재시작 (Space)</button>
+  `;
+  document.getElementById('restartBtn').addEventListener('click',startGame);
+  $overlay.classList.remove('hidden');
+}
+
+function showStart(){
+  $dBd.innerHTML=`
+    <div class="d-title">📮 Mouscrosoft Outlook</div>
+    <div class="d-sub">받은 편지함에 쥐들이 침입했습니다!<br>키보드로 칸을 선택하고 Enter로 처리하세요.<br>업무 에너지가 0%가 되면 게임오버!</div>
+    <div class="d-leg">
+      <div class="d-leg-i"><span class="ldot g"></span>🐭 일반</div>
+      <div class="d-leg-i"><span class="ldot b"></span>🐹 보너스</div>
+      <div class="d-leg-i"><span class="ldot r"></span>🐱 감점</div>
+    </div>
+    <div class="d-scores">
+      <div class="d-row"><span>🏆 최고기록</span><span class="d-val gold">${S.best}건</span></div>
+      <div class="d-row"><span>콤보 보너스</span><span class="d-val">5콤보 ×2 / 10콤보 ×3</span></div>
+      <div class="d-row"><span>보스키 (일시정지)</span><span class="d-val" style="font-size:12px">ESC</span></div>
+    </div>
+    <button class="btn-go" id="startBtn">📧 업무 시작 (Space)</button>
+  `;
+  document.getElementById('startBtn').addEventListener('click',startGame);
+  $overlay.classList.remove('hidden');
+}
+
+// ════════════════════════════════════════
+// 키보드
+// ════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  const code=e.code, key=e.key.toLowerCase();
+
+  if(code==='Space'){
+    e.preventDefault();
+    if(!$overlay.classList.contains('hidden')) startGame();
+    return;
+  }
+  if(code==='Enter'){
+    e.preventDefault();
+    if(S.running&&!S.paused) hit(S.sel);
+    return;
+  }
+  if(code==='Escape'){
+    e.preventDefault();
+    if(!S.running) return;
+    if(S.paused) bossOff(); else bossOn();
+    return;
+  }
+  if(!S.running||S.paused) return;
+
+  let idx=-1;
+  if(code in CODE_MAP) idx=CODE_MAP[code];
+  else if(key in KEY_MAP) idx=KEY_MAP[key];
+  if(idx>=0){e.preventDefault();setCell(idx);}
+});
+
+// ════════════════════════════════════════
+// 초기화
+// ════════════════════════════════════════
+buildGrid();
+$best.textContent=S.best;
+showStart();
+</script>
+</body>
+</html>
